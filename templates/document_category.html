@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ category|title }} Documents | LawyerBoard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Same styles as view_documents.html */
+        :root {
+            --primary: #1a365d;
+            --secondary: #2c5282;
+            --accent: #e2b979;
+            --light: #f8f9fa;
+            --dark: #212529;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: var(--light);
+            background-color: var(--dark);
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+        
+        .bg-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://images.unsplash.com/photo-1589829545856-d10d557cf95f?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80') no-repeat center center;
+            background-size: cover;
+            z-index: -2;
+            animation: zoomEffect 20s infinite alternate;
+        }
+        
+        @keyframes zoomEffect {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.05); }
+        }
+        
+        .bg-overlay::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(26, 54, 93, 0.9) 0%, rgba(44, 82, 130, 0.85) 100%);
+            z-index: -1;
+        }
+        
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 1.5rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.5s ease;
+            backdrop-filter: blur(10px);
+            background: rgba(26, 54, 93, 0.8);
+            border-bottom: 1px solid rgba(226, 185, 121, 0.2);
+        }
+        
+        .back-btn {
+            padding: 0.6rem 1.5rem;
+            background: var(--accent);
+            color: var(--primary);
+            border: none;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(226, 185, 121, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        
+        .back-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(226, 185, 121, 0.4);
+        }
+        
+        .logout-btn {
+            padding: 0.6rem 1.5rem;
+            background: var(--accent);
+            color: var(--primary);
+            border: none;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(226, 185, 121, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .logout-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(226, 185, 121, 0.4);
+        }
+        
+        .documents-container {
+            max-width: 1200px;
+            margin: 100px auto 50px;
+            padding: 0 5%;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .documents-header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 2.5rem;
+            margin-bottom: 3rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: fadeInUp 0.8s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .documents-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--light);
+        }
+        
+        .category-selector {
+            margin: 2rem 0;
+        }
+        
+        .category-selector select {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 10px;
+            border: none;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 1rem;
+            backdrop-filter: blur(5px);
+            cursor: pointer;
+        }
+        
+        .category-selector select option {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .documents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .document-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .document-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .document-icon {
+            font-size: 2rem;
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+        
+        .document-name {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            word-break: break-word;
+        }
+        
+        .view-btn {
+            display: inline-block;
+            padding: 0.6rem 1.2rem;
+            background: var(--accent);
+            color: var(--primary);
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .view-btn:hover {
+            background: #f0c48b;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+        }
+        
+        .empty-icon {
+            font-size: 3rem;
+            color: rgba(255, 255, 255, 0.3);
+            margin-bottom: 1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .documents-header h1 {
+                font-size: 2rem;
+            }
+            
+            .documents-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background elements -->
+    <div class="bg-overlay"></div>
+    
+    <!-- Navbar -->
+   <nav class="navbar">
+    <a href="{% if is_lawyer %}{{ url_for('lawyer_dashboard') }}{% else %}{{ url_for('assistant_dashboard') }}{% endif %}" class="back-btn">
+    <i class="fas fa-arrow-left"></i> Back to Dashboard
+</a>
+
+    <a href="{{ url_for('logout') }}" class="logout-btn">
+        <i class="fas fa-sign-out-alt"></i> Logout
+    </a>
+</nav>
+    
+    <!-- Documents Container -->
+    <div class="documents-container">
+        <header class="documents-header">
+            <h1>{{ category|title }} Documents</h1>
+            <p>All documents in the {{ category }} category</p>
+            
+            <div class="category-selector">
+                <select id="categorySelect" onchange="location = this.value;">
+                    <option value="">Select a category</option>
+                    {% for cat in categories %}
+                    <option value="{{ url_for('view_documents_category', category=cat) }}" 
+                            {% if cat == category %}selected{% endif %}>
+                        {{ cat|title }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </header>
+        
+        {% if documents %}
+<div class="documents-grid">
+    {% for doc in documents %}
+<div class="document-card">
+    <h3>{{ doc.filename }}</h3>
+    <!--<p>Original name: {{ doc.original_filename }}</p>-->
+    <p>Uploaded by: 
+        {% if doc.is_lawyer_upload %}
+            <strong>Lawyer: {{ doc.uploaded_by }}</strong>
+        {% else %}
+            {% if doc.uploaded_by == 'System' %}
+                System (unregistered)
+            {% else %}
+                Assistant: {{ doc.uploaded_by }}
+            {% endif %}
+        {% endif %}
+    </p>
+    <p>Date: {{ doc.upload_date.strftime('%Y-%m-%d %H:%M') }}</p>
+    <p>Size: {{ "%.2f"|format(doc.filesize) }} KB</p>
+    
+    <a href="{{ url_for('serve_pdf', category=category, filename=doc.filename) }}" 
+       class="btn view-btn" target="_blank">
+        <i class="fas fa-file-pdf"></i> View PDF
+    </a>
+</div>
+{% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">
+        <i class="fas fa-folder-open"></i>
+    </div>
+    <h3>No documents found</h3>
+    <p>There are currently no documents in the {{ category }} category.</p>
+</div>
+{% endif %}
+    </div>
+</body>
+</html>

@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lawyer Dashboard | LawyerBoard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a365d;
+            --secondary: #2c5282;
+            --accent: #e2b979;
+            --light: #f8f9fa;
+            --dark: #212529;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: var(--light);
+            background-color: var(--dark);
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+        
+        /* Animated Background */
+        .bg-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://images.unsplash.com/photo-1589829545856-d10d557cf95f?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80') no-repeat center center;
+            background-size: cover;
+            z-index: -2;
+            animation: zoomEffect 20s infinite alternate;
+        }
+        
+        @keyframes zoomEffect {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.05); }
+        }
+        
+        .bg-overlay::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(26, 54, 93, 0.9) 0%, rgba(44, 82, 130, 0.85) 100%);
+            z-index: -1;
+        }
+        
+        /* Navbar with only logout button */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 1.5rem 5%;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            transition: all 0.5s ease;
+            backdrop-filter: blur(10px);
+            background: rgba(26, 54, 93, 0.8);
+            border-bottom: 1px solid rgba(226, 185, 121, 0.2);
+        }
+        
+        .logout-btn {
+            padding: 0.6rem 1.5rem;
+            background: var(--accent);
+            color: var(--primary);
+            border: none;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(226, 185, 121, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .logout-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(226, 185, 121, 0.4);
+        }
+        
+        /* Dashboard Container */
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 100px auto 50px;
+            padding: 0 5%;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Header */
+        .dashboard-header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 2.5rem;
+            margin-bottom: 3rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: fadeInUp 0.8s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .dashboard-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--light);
+        }
+        
+        .dashboard-header p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.1rem;
+        }
+        
+        /* Dashboard Content */
+        .dashboard-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .dashboard-content-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 2.5rem;
+            transition: all 0.4s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
+        
+        .card-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--accent);
+        }
+        
+        .card h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--light);
+        }
+        
+        .card p {
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        
+        .btn i {
+            margin-left: 0.5rem;
+            transition: transform 0.3s ease;
+        }
+        
+        .btn:hover i {
+            transform: translateX(5px);
+        }
+        
+        .add-btn {
+            background: linear-gradient(135deg, #4CAF50, #2E7D32);
+            color: white;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+        }
+        
+        .add-btn:hover {
+            background: linear-gradient(135deg, #2E7D32, #1B5E20);
+        }
+        
+        .manage-btn {
+            background: linear-gradient(135deg, #2196F3, #1976D2);
+            color: white;
+            box-shadow: 0 4px 15px rgba(33, 150, 243, 0.4);
+        }
+        
+        .manage-btn:hover {
+            background: linear-gradient(135deg, #1976D2, #0D47A1);
+        }
+        
+        .chatbot-btn {
+            background: linear-gradient(135deg, #9C27B0, #7B1FA2);
+            color: white;
+            box-shadow: 0 4px 15px rgba(156, 39, 176, 0.4);
+        }
+        
+        .chatbot-btn:hover {
+            background: linear-gradient(135deg, #7B1FA2, #4A148C);
+        }
+
+        /* Document Upload Specific Styles */
+        .file-upload-wrapper {
+            margin-top: 1rem;
+        }
+
+        .upload-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--light);
+            margin-bottom: 1rem;
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .selected-files {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1rem;
+            border-radius: 8px;
+            max-height: 150px;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .file-item {
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .file-item i {
+            color: var(--accent);
+        }
+
+        .upload-status {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        .upload-success {
+            background: rgba(40, 167, 69, 0.2);
+            color: #28a745;
+            border: 1px solid rgba(40, 167, 69, 0.3);
+        }
+
+        .upload-error {
+            background: rgba(220, 53, 69, 0.2);
+            color: #dc3545;
+            border: 1px solid rgba(220, 53, 69, 0.3);
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 500;
+        }
+
+        .form-group input[type="text"],
+        .form-group select {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(0, 0, 0, 0.2);
+            color: var(--light);
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input[type="text"]:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(226, 185, 121, 0.3);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .dashboard-header h1 {
+                font-size: 2rem;
+            }
+            
+            .dashboard-content,
+            .dashboard-content-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .dashboard-header {
+                padding: 1.5rem;
+            }
+            
+            .dashboard-header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .card {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background elements -->
+    <div class="bg-overlay"></div>
+    
+    <!-- Navbar with only logout button -->
+    <nav class="navbar">
+        <a href="{{ url_for('logout') }}" class="logout-btn">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </a>
+    </nav>
+    
+    <!-- Dashboard Container -->
+    <div class="dashboard-container">
+        <header class="dashboard-header">
+            <h1>Welcome, {{ username }}</h1>
+            <p>Your complete legal practice management dashboard</p>
+        </header>
+        
+        <!-- First Row - 3 Cards -->
+        <div class="dashboard-content">
+            <div class="card">
+                <div class="card-icon">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h2>Add Assistant</h2>
+                <p>Create and configure new AI assistants to help streamline your legal practice and enhance productivity.</p>
+                <a href="{{ url_for('add_assistant') }}" class="btn add-btn">
+                    Add New <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+            
+            <div class="card">
+                <div class="card-icon">
+                    <i class="fas fa-users-cog"></i>
+                </div>
+                <h2>Manage Assistants</h2>
+                <p>View, edit, and organize your existing AI assistants. Monitor their performance and adjust settings.</p>
+                <a href="{{ url_for('view_assistants') }}" class="btn manage-btn">
+                    View Assistants <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+            
+            <div class="card">
+                <div class="card-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <h2>Document Chatbot</h2>
+                <p>Chat with AI about documents uploaded by assistants. Get instant insights from your legal documents.</p>
+                <a href="{{ url_for('document_chatbot') }}" class="btn chatbot-btn" target="_blank" rel="noopener noreferrer">
+                    Open Chatbot <i class="fas fa-external-link-alt"></i>
+                </a>
+            </div>
+        </div>
+        
+        <!-- Second Row - 2 Cards -->
+        <div class="dashboard-content-2">
+            <div class="card">
+                <div class="card-icon">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <h2>Case Documents</h2>
+                <p>Browse documents uploaded by your AI assistants. Access and manage all legal files efficiently.</p>
+                <a href="{{ url_for('view_documents') }}" class="btn manage-btn">
+                    View Documents <i class="fas fa-folder-open"></i>
+                </a>
+            </div>
+            
+            <div class="card">
+                <div class="card-icon">
+                    <i class="fas fa-upload"></i>
+                </div>
+                <h2>Upload Documents</h2>
+                <p>Upload important case files under civil or criminal categories to make them accessible for review.</p>
+
+                <form id="lawyerUploadForm" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label for="documentType">Document Type:</label>
+                        <select id="documentType" name="document_type" required>
+                            <option value="">-- Select Type --</option>
+                            <option value="civil">Civil Case</option>
+                            <option value="criminal">Criminal Case</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="customFilename">Custom Filename (without extension):</label>
+                        <input type="text" id="customFilename" name="custom_filename" 
+                               placeholder="e.g., Land_Dispute_Case_2024" required>
+                    </div>
+                    
+                    <div class="file-upload-wrapper">
+                        <input type="file" id="lawyerPdfUpload" name="pdf_files" accept=".pdf" multiple>
+                        <label for="lawyerPdfUpload" class="upload-label">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <span>Choose PDF Files (Max 10MB each)</span>
+                        </label>
+                        <div id="lawyerSelectedFiles" class="selected-files"></div>
+                        <button type="submit" class="btn add-btn">
+                            <i class="fas fa-upload"></i> Upload Documents
+                        </button>
+                    </div>
+                </form>
+                <div id="lawyerUploadStatus"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('lawyerPdfUpload').addEventListener('change', function () {
+            const files = this.files;
+            const container = document.getElementById('lawyerSelectedFiles');
+            container.innerHTML = '';
+
+            if (files.length > 0) {
+                Array.from(files).forEach(file => {
+                    container.innerHTML += `
+                        <div class="file-item">
+                            <i class="fas fa-file-pdf"></i> ${file.name} (${(file.size / 1024).toFixed(1)} KB)
+                        </div>`;
+                });
+            } else {
+                container.innerHTML = '<em>No files selected</em>';
+            }
+        });
+
+        document.getElementById('lawyerUploadForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const files = document.getElementById('lawyerPdfUpload').files;
+            const statusDiv = document.getElementById('lawyerUploadStatus');
+            const maxSize = 10 * 1024 * 1024;
+
+            // Validate document type
+            const docType = formData.get('document_type');
+            if (!docType) {
+                statusDiv.innerHTML = '<div class="upload-error">Please select document type</div>';
+                return;
+            }
+
+            // Validate custom filename
+            const customFilename = formData.get('custom_filename').trim();
+            if (!customFilename) {
+                statusDiv.innerHTML = '<div class="upload-error">Please enter a custom filename</div>';
+                return;
+            }
+
+            // Validate files
+            if (files.length === 0) {
+                statusDiv.innerHTML = '<div class="upload-error">Please select at least one file</div>';
+                return;
+            }
+
+            // Check file sizes
+            for (let file of files) {
+                if (file.size > maxSize) {
+                    statusDiv.innerHTML = `<div class="upload-error">"${file.name}" exceeds 10MB limit</div>`;
+                    return;
+                }
+            }
+
+            try {
+                const response = await fetch('/upload_documents', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    statusDiv.innerHTML = `<div class="upload-success">${result.message}</div>`;
+                    // Reset form after successful upload
+                    this.reset();
+                    document.getElementById('lawyerSelectedFiles').innerHTML = '';
+                } else {
+                    statusDiv.innerHTML = `<div class="upload-error">${result.error || 'Upload failed'}</div>`;
+                }
+            } catch (err) {
+                statusDiv.innerHTML = `<div class="upload-error">Upload failed: ${err.message}</div>`;
+            }
+        });
+    </script>
+</body>
+</html>

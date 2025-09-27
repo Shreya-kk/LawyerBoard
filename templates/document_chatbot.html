@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Chatbot</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="chatbot-page">
+    <div class="chatbot-container">
+        <header>
+            <h1><i class="fas fa-robot"></i> Document Chatbot</h1>
+            <a href="{{ url_for('lawyer_dashboard') }}" class="back-btn">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </header>
+        
+        <div class="chatbot-content">
+            <div class="document-list">
+                <h2>Available Documents</h2>
+                <ul>
+                    {% for doc in documents %}
+                    <li>
+                        <i class="fas fa-file-pdf"></i> {{ doc.filename }} 
+                        <span class="doc-meta">({{ doc.filesize|round(2) }} KB, uploaded by {{ doc.uploaded_by_name }})</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            
+            <div class="chatbot-interface">
+                <div id="chatMessages" class="chat-messages">
+                    <div class="bot-message">
+                        <div class="message-content">
+                            Hello! I'm your document assistant. Ask me anything about the uploaded case files.
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chat-input">
+                    <input type="text" id="userInput" placeholder="Ask about a document...">
+                    <button id="sendButton"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('sendButton').addEventListener('click', sendMessage);
+        document.getElementById('userInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        async function sendMessage() {
+            const userInput = document.getElementById('userInput');
+            const message = userInput.value.trim();
+            
+            if (!message) return;
+            
+            // Add user message to chat
+            addMessage('user', message);
+            userInput.value = '';
+            
+            // Show typing indicator
+            const typingIndicator = addMessage('bot', '...', true);
+            
+            try {
+                // Send to backend for processing
+                const response = await fetch('/chat_with_documents', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: message
+                    })
+                });
+                
+                const result = await response.json();
+                
+                // Remove typing indicator
+                typingIndicator.remove();
+                
+                // Add bot response
+                addMessage('bot', result.response);
+            } catch (error) {
+                typingIndicator.remove();
+                addMessage('bot', 'Sorry, there was an error processing your request.');
+                console.error('Chat error:', error);
+            }
+        }
+        
+        function addMessage(sender, content, isTyping = false) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `${sender}-message`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.textContent = content;
+            
+            if (isTyping) {
+                contentDiv.innerHTML = '<i class="fas fa-ellipsis-h"></i>';
+                messageDiv.id = 'typingIndicator';
+            }
+            
+            messageDiv.appendChild(contentDiv);
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            return messageDiv;
+        }
+    </script>
+</body>
+</html>
